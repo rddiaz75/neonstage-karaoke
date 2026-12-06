@@ -1,0 +1,10 @@
+{
+  "name": "neonstage-karaoke",
+  "version": "1.0.0",
+  "description": "Sistema de cola de karaoke en tiempo real (TV, DJ y Cliente Móvil) basado en NeonStage Karaoke",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

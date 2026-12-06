@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeonStage Karaoke — Centro de Sala</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/shared/theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-screen flex flex-col justify-center">
+  <main class="w-full max-w-5xl mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-12 h-12 rounded-md bg-dark-surface-container-high border border-cyan-neon flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-dark-primary text-headline-lg" aria-hidden="true">mic_external_on</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-display-md text-dark-on-surface">NeonStage Karaoke</h1>
+          <p id="hub-status" class="font-body text-body-md text-dark-on-surface-variant">Conectando con la sala...</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md">
+        <span class="w-2 h-2 rounded-full bg-dark-on-secondary-container"></span>
+        <span>EN VIVO</span>
+      </span>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+      <a href="/dj" class="group p-gutter-lg rounded-xl bg-dark-surface-container border border-magenta-neon flex flex-col gap-gutter-md transition-transform duration-state-change hover:-translate-y-0.5">
+        <div class="w-11 h-11 rounded-md bg-dark-surface-container-high border border-magenta-neon flex items-center justify-center">
+          <span class="material-symbols-outlined text-dark-secondary text-headline-md" aria-hidden="true">equalizer</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-dark-on-surface">Panel Administrador / DJ</h2>
+          <p class="font-body text-body-md text-dark-on-surface-variant">Controla reproducción, reordena la cola, agrega pedidos manuales y muestra el QR del local.</p>
+        </div>
+        <span class="mt-auto font-label text-label-lg text-dark-secondary inline-flex items-center gap-gutter-xs">
+          Abrir cabina <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+        </span>
+      </a>
+
+      <a href="/tv" class="group p-gutter-lg rounded-xl bg-dark-surface-container border border-cyan-neon flex flex-col gap-gutter-md transition-transform duration-state-change hover:-translate-y-0.5">
+        <div class="w-11 h-11 rounded-md bg-dark-surface-container-high border border-cyan-neon flex items-center justify-center">
+          <span class="material-symbols-outlined text-dark-primary text-headline-md" aria-hidden="true">tv</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-dark-on-surface">Pantalla Escenario (TV)</h2>
+          <p class="font-body text-body-md text-dark-on-surface-variant">Vista 16:9 en vivo con cantante actual, letra sincronizada, progreso y próximos 3 en cola.</p>
+        </div>
+        <span class="mt-auto font-label text-label-lg text-dark-primary inline-flex items-center gap-gutter-xs">
+          Abrir escenario <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+        </span>
+      </a>
+
+      <a href="/cliente?mesa=07" class="group p-gutter-lg rounded-xl bg-dark-surface-container border border-dark-outline-variant hover:border-cyan-neon flex flex-col gap-gutter-md transition-transform duration-state-change hover:-translate-y-0.5">
+        <div class="w-11 h-11 rounded-md bg-dark-surface-container-high border border-dark-outline-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-dark-primary text-headline-md" aria-hidden="true">smartphone</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-dark-on-surface">Vista Cliente (Móvil)</h2>
+          <p class="font-body text-body-md text-dark-on-surface-variant">Ingresa tu apodo, busca canciones y pide o cancela tu turno en tiempo real.</p>
+        </div>
+        <span class="mt-auto font-label text-label-lg text-dark-primary inline-flex items-center gap-gutter-xs">
+          Abrir vista cliente <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+        </span>
+      </a>
+    </section>
+  </main>
+
+  <script>
+    NeonStage.subscribe((state) => {
+      const el = document.getElementById("hub-status");
+      const current = state.nowPlaying
+        ? "Sonando: " + state.nowPlaying.title + " (" + state.nowPlaying.singer + ")"
+        : "Escenario en espera";
+      el.textContent = state.roomName + " · " + current + " · " + state.queue.length + " en cola";
+    });
+  </script>
+</body>
+</html>

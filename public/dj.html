@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrador / DJ — NeonStage Karaoke</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/shared/theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot { animation: livePulse 1.8s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-screen w-full flex flex-col">
+
+    <!-- Top Bar -->
+    <header class="w-full border-b border-dark-outline-variant bg-dark-surface-container-low px-gutter-md lg:px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <div class="w-10 h-10 rounded-md bg-dark-surface-container-high border border-cyan-neon flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-dark-primary text-headline-md" aria-hidden="true">equalizer</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-md text-dark-on-surface">NeonStage · Cabina DJ</h1>
+            <span role="status" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md">
+              <span class="live-dot w-2 h-2 rounded-full bg-dark-on-secondary-container" aria-hidden="true"></span>
+              <span class="font-label text-label-md">EN VIVO</span>
+            </span>
+          </div>
+          <p id="dj-room-meta" class="font-body text-body-md text-dark-on-surface-variant">Sala Principal · Conectando...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="/tv" target="_blank" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-11 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-md hover:border-cyan-neon hover:text-dark-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tv</span>
+          <span>Abrir TV</span>
+        </a>
+        <button id="open-qr-btn" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-11 rounded-md bg-dark-primary-container text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-neon">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_2</span>
+          <span>Generar QR del Local</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Vista Dividida -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Columna Izquierda: Lista de Reproducción -->
+      <section class="lg:col-span-7 flex flex-col gap-gutter-lg">
+        <article class="w-full p-gutter-lg rounded-lg bg-dark-surface-container border border-magenta-neon flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-dark-secondary text-headline-md" aria-hidden="true">graphic_eq</span>
+              <span class="font-label text-label-md text-dark-secondary uppercase tracking-wider">Sonando en Escenario</span>
+            </div>
+            <span id="playback-state-label" class="font-mono text-mono-md text-dark-primary tabular-nums">00:00 / 00:00</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <h2 id="now-playing-title" class="font-headline text-headline-lg text-dark-on-surface">Escenario en espera</h2>
+              <p id="now-playing-meta" class="font-body text-body-lg text-dark-on-surface-variant">Agrega o salta una canción para comenzar</p>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <button id="toggle-pause-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-11 rounded-md bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-lg transition-colors duration-state-change hover:opacity-90">
+                <span id="pause-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">pause</span>
+                <span id="pause-text">Pausar</span>
+              </button>
+
+              <button id="skip-current-btn" type="button" aria-label="Saltar turno actual" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-11 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change hover:border-cyan-neon hover:text-dark-primary">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">skip_next</span>
+                <span>Saltar Turno</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-dark-surface-container-highest overflow-hidden">
+            <div id="playback-progress-bar" class="w-0 h-full rounded-full bg-dark-primary-container transition-all duration-300 ease-out"></div>
+          </div>
+        </article>
+
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-dark-on-surface">Lista de Reproducción</h2>
+            <span id="queue-count-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-highest text-dark-primary font-mono text-label-md tabular-nums">0 en cola</span>
+          </div>
+          <p class="font-body text-body-md text-dark-on-surface-variant">Arrastra o usa las flechas para reordenar</p>
+        </div>
+
+        <div id="dj-queue-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+
+      <!-- Columna Derecha: Buscador Manual -->
+      <aside class="lg:col-span-5 p-gutter-lg rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-dark-on-surface">Agregar Pedido Manual</h2>
+          <p class="font-body text-body-md text-dark-on-surface-variant">
+            Añade canciones solicitadas directamente en barra o cabina.
+          </p>
+        </div>
+
+        <label class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-dark-on-surface">Nombre del cantante o mesa</span>
+          <input id="manual-singer-input" type="text" value="Mesa 12 · Andrea" placeholder="Ej. Mesa 04 · Lucas" class="w-full px-gutter-md py-gutter-sm min-h-11 rounded-md bg-dark-surface-container-lowest text-dark-on-surface placeholder-dark-on-surface-variant border border-dark-outline-variant font-body text-body-md focus:border-cyan-neon focus:ring-1 focus:ring-cyan-neon focus:outline-none">
+        </label>
+
+        <label class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-dark-on-surface">Buscar canción por título o artista</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-gutter-md text-dark-on-surface-variant text-title-lg pointer-events-none" aria-hidden="true">search</span>
+            <input id="dj-song-search" type="search" placeholder="Ej. Shakira, Queen, Bad Bunny..." class="w-full pl-11 pr-gutter-md py-gutter-sm min-h-11 rounded-md bg-dark-surface-container-lowest text-dark-on-surface placeholder-dark-on-surface-variant border border-dark-outline-variant font-body text-body-md focus:border-cyan-neon focus:ring-1 focus:ring-cyan-neon focus:outline-none">
+          </div>
+        </label>
+
+        <div id="dj-catalog-list" class="flex flex-col gap-gutter-sm max-h-[420px] overflow-y-auto pr-1"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal Código QR -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-dark-surface-container-lowest/90 items-center justify-center p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="w-full max-w-md p-gutter-xl rounded-xl bg-dark-surface-container border border-cyan-neon flex flex-col items-center gap-gutter-lg text-center">
+      <div class="w-full flex items-center justify-between gap-gutter-sm">
+        <h2 id="qr-modal-title" class="font-headline text-headline-md text-dark-on-surface">Código QR del Local</h2>
+        <button id="close-qr-btn" type="button" aria-label="Cerrar modal QR" class="w-9 h-9 rounded-md bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center hover:text-dark-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-dark-outline-variant">
+        <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Código QR de NeonStage Bar">
+          <rect width="180" height="180" fill="#FFFFFF"></rect>
+          <rect x="12" y="12" width="48" height="48" stroke="#11131D" stroke-width="8"></rect>
+          <rect x="26" y="26" width="20" height="20" fill="#11131D"></rect>
+          <rect x="120" y="12" width="48" height="48" stroke="#11131D" stroke-width="8"></rect>
+          <rect x="134" y="26" width="20" height="20" fill="#11131D"></rect>
+          <rect x="12" y="120" width="48" height="48" stroke="#11131D" stroke-width="8"></rect>
+          <rect x="26" y="134" width="20" height="20" fill="#11131D"></rect>
+          <rect x="74" y="16" width="12" height="12" fill="#11131D"></rect>
+          <rect x="94" y="28" width="12" height="24" fill="#11131D"></rect>
+          <rect x="74" y="48" width="12" height="12" fill="#006875"></rect>
+          <rect x="16" y="76" width="24" height="12" fill="#11131D"></rect>
+          <rect x="52" y="76" width="24" height="24" fill="#B60059"></rect>
+          <rect x="88" y="76" width="24" height="12" fill="#11131D"></rect>
+          <rect x="124" y="76" width="16" height="24" fill="#11131D"></rect>
+          <rect x="152" y="76" width="16" height="12" fill="#11131D"></rect>
+          <rect x="76" y="112" width="24" height="16" fill="#11131D"></rect>
+          <rect x="112" y="112" width="16" height="16" fill="#006875"></rect>
+          <rect x="140" y="112" width="28" height="16" fill="#11131D"></rect>
+          <rect x="76" y="140" width="16" height="28" fill="#11131D"></rect>
+          <rect x="104" y="148" width="28" height="20" fill="#11131D"></rect>
+          <rect x="144" y="140" width="24" height="28" fill="#B60059"></rect>
+        </svg>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <a id="qr-client-link" href="/cliente" target="_blank" class="font-mono text-mono-md text-dark-primary hover:underline break-all">/cliente</a>
+        <p class="font-body text-body-md text-dark-on-surface-variant">
+          Los clientes en la red local abren este enlace para ingresar su apodo y pedir canciones.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let latestState = { roomName: "Sala Principal", nowPlaying: null, queue: [], catalog: [], connectedClients: 0, clientUrl: "/cliente" };
+      let draggedId = null;
+
+      const roomMetaEl = document.getElementById("dj-room-meta");
+      const queueListEl = document.getElementById("dj-queue-list");
+      const queueCountBadge = document.getElementById("queue-count-badge");
+      const catalogListEl = document.getElementById("dj-catalog-list");
+      const searchInput = document.getElementById("dj-song-search");
+      const manualSingerInput = document.getElementById("manual-singer-input");
+      const nowTitleEl = document.getElementById("now-playing-title");
+      const nowMetaEl = document.getElementById("now-playing-meta");
+      const playbackStateLabel = document.getElementById("playback-state-label");
+      const playbackProgressBar = document.getElementById("playback-progress-bar");
+      const togglePauseBtn = document.getElementById("toggle-pause-btn");
+      const pauseIcon = document.getElementById("pause-icon");
+      const pauseText = document.getElementById("pause-text");
+      const skipCurrentBtn = document.getElementById("skip-current-btn");
+      const qrModal = document.getElementById("qr-modal");
+      const openQrBtn = document.getElementById("open-qr-btn");
+      const closeQrBtn = document.getElementById("close-qr-btn");
+      const qrClientLink = document.getElementById("qr-client-link");
+
+      function renderNowPlaying() {
+        const np = latestState.nowPlaying;
+        if (!np) {
+          nowTitleEl.textContent = "Escenario en espera";
+          nowMetaEl.textContent = "Agrega o salta una canción para comenzar";
+          playbackStateLabel.textContent = "--:-- / --:--";
+          playbackProgressBar.style.width = "0%";
+          togglePauseBtn.disabled = true;
+          return;
+        }
+        togglePauseBtn.disabled = false;
+        nowTitleEl.textContent = np.title;
+        nowMetaEl.innerHTML = NeonStage.escapeHtml(np.artist) + ' · Cantante: <strong class="text-dark-on-surface">' + NeonStage.escapeHtml(np.singer) + "</strong>";
+        pauseIcon.textContent = np.paused ? "play_arrow" : "pause";
+        pauseText.textContent = np.paused ? "Reanudar" : "Pausar";
+        const pct = np.totalSec > 0 ? Math.min(100, Math.round((np.elapsedSec / np.totalSec) * 100)) : 0;
+        playbackStateLabel.textContent = NeonStage.formatTime(np.elapsedSec) + " / " + NeonStage.formatTime(np.totalSec) + (np.paused ? " (PAUSA)" : "");
+        playbackProgressBar.style.width = pct + "%";
+      }
+
+      function renderQueue() {
+        const queue = latestState.queue;
+        queueCountBadge.textContent = queue.length + " en cola";
+        if (queue.length === 0) {
+          queueListEl.innerHTML =
+            '<div class="p-gutter-lg rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-center">' +
+            '<p class="font-body text-body-md text-dark-on-surface-variant">La cola está vacía. Agrega un pedido manual desde el buscador.</p>' +
+            "</div>";
+          return;
+        }
+
+        queueListEl.innerHTML = queue
+          .map((item, idx) => {
+            const borderClass = item.paused ? "border-dark-tertiary" : "border-dark-outline-variant";
+            const statusTag = item.paused
+              ? '<span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-highest text-dark-tertiary font-label text-label-md">En Pausa</span>'
+              : "";
+            const turnNum = "#" + String(idx + 1).padStart(2, "0");
+
+            return (
+              '<div draggable="true" data-queue-id="' + item.id + '" class="queue-row p-gutter-md rounded-lg bg-dark-surface-container-low border ' + borderClass + ' flex items-center justify-between gap-gutter-md cursor-grab active:cursor-grabbing transition-colors duration-state-change">' +
+              '<div class="flex items-center gap-gutter-md min-w-0">' +
+              '<span class="material-symbols-outlined text-dark-on-surface-variant text-title-lg shrink-0" aria-hidden="true">drag_indicator</span>' +
+              '<span class="font-mono text-mono-md text-dark-primary tabular-nums shrink-0">' + turnNum + "</span>" +
+              '<div class="flex flex-col gap-gutter-xs min-w-0">' +
+              '<div class="flex items-center gap-gutter-sm">' +
+              '<h3 class="font-title text-title-md text-dark-on-surface truncate">' + NeonStage.escapeHtml(item.title) + "</h3>" +
+              statusTag +
+              "</div>" +
+              '<p class="font-body text-body-md text-dark-on-surface-variant truncate">' +
+              NeonStage.escapeHtml(item.artist) + ' · <span class="text-dark-on-surface">' + NeonStage.escapeHtml(item.singer) + '</span> · <span class="font-mono tabular-nums">' + NeonStage.escapeHtml(item.duration) + "</span>" +
+              "</p>" +
+              "</div>" +
+              "</div>" +
+              '<div class="flex items-center gap-gutter-xs shrink-0">' +
+              '<button type="button" data-action="up" data-idx="' + idx + '" ' + (idx === 0 ? "disabled " : "") + 'aria-label="Subir turno de ' + NeonStage.escapeHtml(item.singer) + '" title="Subir en la cola" class="w-9 h-9 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant flex items-center justify-center hover:border-cyan-neon disabled:opacity-35 disabled:pointer-events-none">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span></button>' +
+              '<button type="button" data-action="down" data-idx="' + idx + '" ' + (idx === queue.length - 1 ? "disabled " : "") + 'aria-label="Bajar turno de ' + NeonStage.escapeHtml(item.singer) + '" title="Bajar en la cola" class="w-9 h-9 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant flex items-center justify-center hover:border-cyan-neon disabled:opacity-35 disabled:pointer-events-none">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span></button>' +
+              '<button type="button" data-action="skip" data-id="' + item.id + '" aria-label="Saltar turno a ' + NeonStage.escapeHtml(item.singer) + '" title="Pasar al escenario ahora" class="w-9 h-9 rounded-md bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant flex items-center justify-center hover:border-cyan-neon">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">skip_next</span></button>' +
+              '<button type="button" data-action="pause" data-id="' + item.id + '" aria-label="' + (item.paused ? "Reactivar" : "Pausar") + " turno de " + NeonStage.escapeHtml(item.singer) + '" title="Pausar / Reactivar turno" class="w-9 h-9 rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant flex items-center justify-center hover:border-magenta-neon">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">' + (item.paused ? "play_arrow" : "pause") + "</span></button>" +
+              '<button type="button" data-action="delete" data-id="' + item.id + '" aria-label="Eliminar turno de ' + NeonStage.escapeHtml(item.singer) + '" title="Eliminar de la cola" class="w-9 h-9 rounded-md bg-dark-surface-container-high text-dark-error border border-dark-outline-variant flex items-center justify-center hover:bg-dark-error-container hover:text-dark-on-error-container">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>' +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      function renderCatalog() {
+        const q = (searchInput.value || "").trim().toLowerCase();
+        const filtered = latestState.catalog.filter(
+          (c) => c.title.toLowerCase().includes(q) || c.artist.toLowerCase().includes(q)
+        );
+        if (filtered.length === 0) {
+          catalogListEl.innerHTML =
+            '<div class="p-gutter-md rounded-md bg-dark-surface-container border border-dark-outline-variant text-center">' +
+            '<p class="font-body text-body-md text-dark-on-surface-variant">No se encontraron canciones para "' + NeonStage.escapeHtml(searchInput.value.trim()) + '".</p>' +
+            "</div>";
+          return;
+        }
+        catalogListEl.innerHTML = filtered
+          .map(
+            (song) =>
+              '<article class="p-gutter-md rounded-md bg-dark-surface-container border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">' +
+              '<div class="flex flex-col min-w-0">' +
+              '<h3 class="font-title text-title-md text-dark-on-surface truncate">' + NeonStage.escapeHtml(song.title) + "</h3>" +
+              '<p class="font-body text-body-md text-dark-on-surface-variant truncate">' + NeonStage.escapeHtml(song.artist) + " · " + NeonStage.escapeHtml(song.duration) + "</p>" +
+              "</div>" +
+              '<button type="button" data-add-id="' + song.id + '" class="add-manual-btn shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-9 rounded-md bg-dark-surface-container-high text-dark-primary border border-cyan-neon font-label text-label-md hover:bg-dark-primary-container hover:text-dark-on-primary">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>' +
+              "<span>Agregar</span>" +
+              "</button>" +
+              "</article>"
+          )
+          .join("");
+      }
+
+      queueListEl.addEventListener("click", async function (e) {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const id = Number(btn.getAttribute("data-id"));
+        const idx = Number(btn.getAttribute("data-idx"));
+
+        if (action === "delete") {
+          await NeonStage.api("/api/queue/" + id, "DELETE");
+        } else if (action === "pause") {
+          await NeonStage.api("/api/queue/" + id, "PATCH", {});
+        } else if (action === "skip") {
+          await NeonStage.api("/api/queue/" + id + "/play-now", "POST", {});
+        } else if (action === "up" && idx > 0) {
+          await NeonStage.api("/api/queue/reorder", "POST", { fromIndex: idx, toIndex: idx - 1 });
+        } else if (action === "down" && idx < latestState.queue.length - 1) {
+          await NeonStage.api("/api/queue/reorder", "POST", { fromIndex: idx, toIndex: idx + 1 });
+        }
+      });
+
+      queueListEl.addEventListener("dragstart", function (e) {
+        const row = e.target.closest(".queue-row");
+        if (!row) return;
+        draggedId = Number(row.getAttribute("data-queue-id"));
+        row.classList.add("opacity-50");
+      });
+
+      queueListEl.addEventListener("dragend", function () {
+        draggedId = null;
+        queueListEl.querySelectorAll(".queue-row").forEach((r) => r.classList.remove("opacity-50", "border-cyan-neon"));
+      });
+
+      queueListEl.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        const targetRow = e.target.closest(".queue-row");
+        queueListEl.querySelectorAll(".queue-row").forEach((r) => r.classList.remove("border-cyan-neon"));
+        if (targetRow && Number(targetRow.getAttribute("data-queue-id")) !== draggedId) {
+          targetRow.classList.add("border-cyan-neon");
+        }
+      });
+
+      queueListEl.addEventListener("drop", async function (e) {
+        e.preventDefault();
+        const targetRow = e.target.closest(".queue-row");
+        if (!targetRow || draggedId === null) return;
+        const targetId = Number(targetRow.getAttribute("data-queue-id"));
+        if (draggedId === targetId) return;
+        const fromIndex = latestState.queue.findIndex((q) => q.id === draggedId);
+        const toIndex = latestState.queue.findIndex((q) => q.id === targetId);
+        draggedId = null;
+        if (fromIndex !== -1 && toIndex !== -1) {
+          await NeonStage.api("/api/queue/reorder", "POST", { fromIndex, toIndex });
+        }
+      });
+
+      catalogListEl.addEventListener("click", async function (e) {
+        const btn = e.target.closest(".add-manual-btn");
+        if (!btn) return;
+        const songId = Number(btn.getAttribute("data-add-id"));
+        const singer = manualSingerInput.value.trim() || "Pedido en Cabina";
+        await NeonStage.api("/api/queue", "POST", { songId, singer, table: "Cabina" });
+      });
+
+      togglePauseBtn.addEventListener("click", () => NeonStage.api("/api/playback/toggle", "POST", {}));
+      skipCurrentBtn.addEventListener("click", () => NeonStage.api("/api/playback/skip", "POST", {}));
+      searchInput.addEventListener("input", renderCatalog);
+
+      function closeQrModal() {
+        qrModal.classList.add("hidden");
+        qrModal.classList.remove("flex");
+      }
+
+      openQrBtn.addEventListener("click", () => {
+        qrModal.classList.remove("hidden");
+        qrModal.classList.add("flex");
+      });
+      closeQrBtn.addEventListener("click", closeQrModal);
+      qrModal.addEventListener("click", (e) => {
+        if (e.target === qrModal) closeQrModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !qrModal.classList.contains("hidden")) closeQrModal();
+      });
+
+      NeonStage.subscribe((state) => {
+        latestState = state;
+        roomMetaEl.textContent = state.roomName + " · " + state.connectedClients + " pantallas conectadas";
+        qrClientLink.href = state.clientUrl || "/cliente";
+        qrClientLink.textContent = state.clientUrl || "/cliente";
+        renderNowPlaying();
+        renderQueue();
+        renderCatalog();
+      });
+    })();
+  </script>
+</body>
+</html>
