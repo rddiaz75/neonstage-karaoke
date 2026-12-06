@@ -1,6 +1,11 @@
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
+import type { Config } from "tailwindcss";
+
+const config: Config = {
   darkMode: "class",
+  content: [
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
   theme: {
     extend: {
       colors: {
@@ -89,60 +94,7 @@ globalThis.tailwind.config = {
       },
     },
   },
+  plugins: [],
 };
 
-window.NeonStage = {
-  formatTime(sec) {
-    const safe = Math.max(0, Math.floor(sec || 0));
-    const m = Math.floor(safe / 60);
-    const s = safe % 60;
-    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-  },
-
-  escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  },
-
-  async api(url, method = "GET", body) {
-    const res = await fetch(url, {
-      method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || "Error en la solicitud");
-    }
-    return res.json();
-  },
-
-  subscribe(onState) {
-    let lastEventAt = 0;
-    const es = new EventSource("/api/events");
-    es.onmessage = (event) => {
-      try {
-        lastEventAt = Date.now();
-        onState(JSON.parse(event.data));
-      } catch (e) {
-        console.error("SSE parse error:", e);
-      }
-    };
-    // Respaldo para entornos serverless si el stream SSE se cierra
-    setInterval(() => {
-      if (Date.now() - lastEventAt > 2500) {
-        fetch("/api/state", { cache: "no-store" })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((data) => {
-            if (data) onState(data);
-          })
-          .catch(() => {});
-      }
-    }, 2000);
-    return es;
-  },
-};
+export default config;
